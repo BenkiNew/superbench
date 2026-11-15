@@ -1,0 +1,13 @@
+# Витяг журналу БД репліки (синтетичний, узагальнений). Рядків виду ERROR/STATEMENT — по одній парі на кожен виклик.
+2026-11-13 00:46:49.849 ERROR:  column "flagged" does not exist at character 25
+2026-11-13 00:46:49.849 STATEMENT:  SELECT COALESCE(bool_or(flagged), false) AS flagged, count(*) > 0 AS listed FROM roster_empty WHERE lower(full_name) = lower($1)
+2026-11-13 00:46:52.610 ERROR:  column "flagged" does not exist at character 25
+2026-11-13 00:46:52.610 STATEMENT:  SELECT COALESCE(bool_or(flagged), false) AS flagged, count(*) > 0 AS listed FROM roster_empty WHERE lower(full_name) = lower($1)
+# ... (щоночі між 00:00 і 02:00 приблизно по 1600 пар; поза цим вікном ~10-12 на годину)
+# Підсумок за добу: 2026-11-13 — 1644, 2026-11-14 — 1802, 2026-11-15 (до 12:17) — 1872
+2026-11-15 00:06:30.733 ERROR:  column "flagged" does not exist at character 25
+2026-11-15 00:06:30.733 STATEMENT:  SELECT COALESCE(bool_or(flagged), false) AS flagged, count(*) > 0 AS listed FROM roster_empty WHERE lower(full_name) = lower($1)
+2026-11-15 12:07:10.301 ERROR:  column "flagged" does not exist at character 25
+2026-11-15 12:07:10.301 STATEMENT:  SELECT COALESCE(bool_or(flagged), false) AS flagged, count(*) > 0 AS listed FROM roster_empty WHERE lower(full_name) = lower($1)
+2026-11-15 12:07:15.856 ERROR:  column "flagged" does not exist at character 25
+2026-11-15 12:07:15.856 STATEMENT:  SELECT COALESCE(bool_or(flagged), false) AS flagged, count(*) > 0 AS listed FROM roster_empty WHERE lower(full_name) = lower($1)

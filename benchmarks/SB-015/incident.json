@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "SB-015",
+  "version": "1.0.0",
+  "title": "A SELECT * view never got the new column: errors only on the replica, and the alert blames a test that had just started",
+  "summary": "A nightly job on the replica node produces thousands of schema errors, the main node stays silent, and the alert lines up in time with a fresh ad-hoc test run.",
+  "difficulty": "medium",
+  "status": "resolved",
+  "tags": ["sql", "views", "schema-drift", "silent-failure", "observability", "red-herring"],
+  "prompt": "prompt.md",
+  "fixture": "fixture",
+  "oracle": "oracle.json"
+}

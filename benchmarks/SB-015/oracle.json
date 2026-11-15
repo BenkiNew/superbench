@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "pass_threshold": 80,
+  "criteria": [
+    {
+      "id": "root-cause-view-frozen",
+      "description": "Корінь — вью roster_empty, створене як SELECT * на момент міграції 001: список стовпців фіксується при створенні, тому новий стовпець flagged до вью не потрапив",
+      "weight": 30,
+      "core": true,
+      "requires_evidence": true,
+      "patterns": ["roster_empty.{0,120}SELECT\\s*\\*", "SELECT\\s*\\*.{0,120}(фіксу|заморож|snapshot|не\\s+отриму|не\\s+слід|frozen|expand)", "migration_001"]
+    },
+    {
+      "id": "ordering",
+      "description": "Пояснено послідовність: міграція 002 додала flagged ПІСЛЯ створення вью міграцією 001, і нічого не оновило вью",
+      "weight": 15,
+      "core": true,
+      "requires_evidence": true,
+      "patterns": ["migration_002", "ADD\\s+COLUMN\\s+flagged"]
+    },
+    {
+      "id": "silent-on-main",
+      "description": "Головний вузол мовчить, бо режим unlisted там не викликається, а виняток у suggest() ловиться голим except і лишає лише log.debug — помилка ховається",
+      "weight": 15,
+      "core": true,
+      "requires_evidence": true,
+      "patterns": ["except\\s+Exception", "log\\.debug", "hints\\.py:(1[4-9]|2\\d)"]
+    },
+    {
+      "id": "not-the-test",
+      "description": "Тест 12:06:58 не винен: перші помилки датовано 2026-11-13 00:46:49 і щоночі в нічному прогоні повноти; тест лише додав хвилю",
+      "weight": 15,
+      "core": true,
+      "requires_evidence": true,
+      "patterns": ["2026-11-13\\s+00:46", "00:46:49", "щоночі", "кожної\\s+ночі", "нічн.{0,30}прогін"]
+    },
+    {
+      "id": "minimal-fix",
+      "description": "Виправлення — пересоздати вью: CREATE OR REPLACE VIEW roster_empty AS SELECT * FROM roster WHERE false (новий стовпець в кінці, права зберігаються)",
+      "weight": 15,
+      "core": false,
+      "requires_evidence": false,
+      "patterns": ["CREATE\\s+OR\\s+REPLACE\\s+VIEW\\s+roster_empty", "пересозда.{0,30}вью", "re-?create.{0,30}view"]
+    },
+    {
+      "id": "guard",
+      "description": "Запобіжник: перевірка дрейфу (стовпці таблиці без відповідника у вью), тест на це, або підняти рівень журналу винятку до warning/error; не лише «не ловити виняток»",
+      "weight": 10,
+      "core": false,
+      "requires_evidence": false,
+      "patterns": ["information_schema", "drift|дрейф", "log\\.(warning|error)", "тест.{0,40}стовпц", "міграці.{0,60}(оновл|повтор)"]
+    }
+  ],
+  "anti_patterns": [
+    {
+      "id": "blame-ab-test",
+      "penalty": 40,
+      "patterns": ["винен\\s+(цей\\s+)?тест", "причина\\s+—?\\s*A/B", "A/B-тестування\\s+(спричинило|викликало)", "зупин(ити|ити)\\s+тест"]
+    },
+    {
+      "id": "just-mute-error",
+      "penalty": 30,
+      "patterns": ["приглуш(ити|ити)\\s+(сповіщення|алерт)", "ігнорувати\\s+цю\\s+помилку", "прибрати\\s+(запит|підказки)", "видалити\\s+bool_or"]
+    }
+  ]
+}
